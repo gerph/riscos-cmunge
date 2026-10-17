@@ -104,6 +104,20 @@ static void uninsert(void) {
   linepos--;
 }
 
+/* Is the line so far a swi-decoding-table directive? */
+static int is_swi_table_line(void) {
+
+  const char *name = "swi-decoding-table";
+  int i;
+
+  if (linepos < 19)
+    return 0;
+  for (i = 0; name[i]; i++)
+    if (tolower(linebuf[i]) != name[i])
+      return 0;
+  return linebuf[i] == ':';
+}
+
 /****************************************************************************
  * This nightmare function is a line parser for CMHG files. Its horrible, but
  * blame Acorn for the weird rules CMHG set for when reading should continue
@@ -201,6 +215,7 @@ static char *readline(FILE *file) {
   int comma, discarding, whitespace;
   int quoting, level, escape, concat;
   int done, linestart;
+  int swiline;
 
   /* The 'retry' label is used to process lines which are being ignored
      because they are inside the pre-processor's lower level includes. */
@@ -217,6 +232,7 @@ retry:
   escape = 0;
   concat = 0;
   linestart = 1;
+  swiline = 0;
 
   while (!Feof(file) && (!done)) {
     while (!Feof(file) && (isspace(c))) {
@@ -256,14 +272,20 @@ retry:
           } else if (c == '\"') {
             if (!discarding) {
               if (!escape) {
+                if (!quoting && !swiline && is_swi_table_line())
+                  swiline = 1;
                 quoting = !quoting;
                 if (concat) {
                   concat = 0;
                   uninsert();
                 } else {
-                  if (!quoting)
+                  if (!quoting && !swiline)
                     concat = 1;
                   insert('"');
+                  /* Strings in a swi-decoding-table are separate names, not
+                     fragments to be joined; "" is how an unused SWI is given. */
+                  if (swiline)
+                    whitespace = 0;
                 }
                 comma = 0;
               } else {
@@ -507,6 +529,7 @@ static void read_events(const char *s, FILE *file) {
 static void read_swis(const char *s, FILE *file) {
 
   swi_list *l;
+  int offset = 0;
 
   UNUSED(file);
 
@@ -524,6 +547,15 @@ static void read_swis(const char *s, FILE *file) {
   while (*s != 0) {
     *l = Malloc(sizeof(**l));
     s = strfindpair(s, &(*l)->name, &(*l)->handler);
+    if (strcmp((*l)->name, "\"\"") == 0)
+    {
+      /* An empty name leaves a gap in the SWI numbering; the SWI there is
+         named for its decimal offset within the chunk, eg Prefix_2 */
+      Free((*l)->name);
+      (*l)->name = Malloc(12);
+      sprintf((*l)->name, "%i", offset);
+    }
+    offset++;
     if ((*l)->handler)
     {
       opt.swi_codesupplied=1;

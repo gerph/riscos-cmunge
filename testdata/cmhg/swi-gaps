@@ -1,0 +1,9 @@
+;
+; SWI decoding table with unused offsets, given as empty names
+;
+title-string:           SWIGaps
+date-string:            17 Oct 2026
+swi-chunk-base-number:  &C4F40
+swi-handler-code:       Mod_SWI
+swi-decoding-table:     Tst A B "" C "" "" D
+help-string:            "SWIGaps" " 0.01"

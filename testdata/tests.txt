@@ -116,6 +116,17 @@ Text:Replace: expect/output-replacements
 Args: bigtest
 
 
+Group: SWI decoding table
+Replace: expect/command-replacements
+
+Test: Unused SWI offsets named by their offset
+Command: $TOOL -throwback cmhg.$ARG1 -xh h/$ARG1
+Creates: h/swi-gaps
+Text:Matches: expect/examples/$ARG1-h
+Text:Replace: expect/output-replacements
+Args: swi-gaps
+
+
 Group: Option: -zerrors
 Replace: expect/command-replacements
 
