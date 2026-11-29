@@ -418,7 +418,9 @@ $label  ADR$cc.L $reg, $object\n\
                    (CODE26) ? "CODE" :
                      ((opt.toolchain == tc_norcroft) ? "CODE, A32bit" : "CODE"),
                    (opt.apcs & APCS_REENTRANT) ? ", PIC, REENTRANT" : "",
-                   (opt.apcs & APCS_FPE3) ? ", FP3" : "");
+                   /* FP3 is likewise objasm-only: GCCSDK asasm rejects it
+                    * ("AREA attribute FP3 is not known"). */
+                   ((opt.apcs & APCS_FPE3) && opt.toolchain == tc_norcroft) ? ", FP3" : "");
   }
   else
   {
@@ -2203,7 +2205,9 @@ static void errors(void) {
                    (CODE26) ? "CODE" :
                      ((opt.toolchain == tc_norcroft) ? "CODE, A32bit" : "CODE"),
                    (opt.apcs & APCS_REENTRANT) ? ", PIC, REENTRANT" : "",
-                   (opt.apcs & APCS_FPE3) ? ", FP3" : "");
+                   /* FP3 is likewise objasm-only: GCCSDK asasm rejects it
+                    * ("AREA attribute FP3 is not known"). */
+                   ((opt.apcs & APCS_FPE3) && opt.toolchain == tc_norcroft) ? ", FP3" : "");
   }
   else
   {
