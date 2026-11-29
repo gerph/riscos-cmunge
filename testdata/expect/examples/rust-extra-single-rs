@@ -14,7 +14,7 @@ pub struct KernelOSError {
     pub errmess: [u8; 252],
 }
 
-pub const CMUNGE_VERSION: i32 = 87;
+pub const CMUNGE_VERSION: i32 = 88;
 pub const CMHG_VERSION: i32 = 531;
 pub const MODULE_TITLE: &str = "RustExtraSingle";
 pub const MODULE_HELP: &str = "Rust_ExtraSingle";
