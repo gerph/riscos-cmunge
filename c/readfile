@@ -213,7 +213,7 @@ static char *readline(FILE *file) {
 
   char c;
   int comma, discarding, whitespace;
-  int quoting, level, escape, concat;
+  int quoting, level, escape, concat, concatspace;
   int done, linestart;
   int swiline;
 
@@ -231,6 +231,7 @@ retry:
   comma = 0;
   escape = 0;
   concat = 0;
+  concatspace = 0;
   linestart = 1;
   swiline = 0;
 
@@ -258,6 +259,13 @@ retry:
             linestart = 0;
           if (c == '\n')
             linestart = 1;
+          /* Whitespace between quoted fragments is discarded, but before an
+             unquoted token it must be retained as a single separator. */
+          if (concat && !discarding && !isspace(c) && c != '"' && c != ';') {
+            if (concatspace)
+              insert(' ');
+            concat = 0;
+          }
           /* Not a preprocess line */
           if (c == '\\') {
             if (escape) {
@@ -279,8 +287,10 @@ retry:
                   concat = 0;
                   uninsert();
                 } else {
-                  if (!quoting && !swiline)
+                  if (!quoting && !swiline) {
                     concat = 1;
+                    concatspace = 0;
+                  }
                   insert('"');
                   /* Strings in a swi-decoding-table are separate names, not
                      fragments to be joined; "" is how an unused SWI is given. */
@@ -382,6 +392,8 @@ retry:
               concat = 0;
             }
           } else if (isspace(c)) {
+            if (concat && !discarding)
+              concatspace = 1;
             if (!whitespace && !discarding && !concat) {
               insert(' ');
               if (!quoting)
@@ -1635,10 +1647,23 @@ static void parse_line(FILE *file) {
       case ft_string:
         {
           char **value=(char **)field->values.value;
+          char *source, *dest;
+          int escape = 0;
           if (*value!=NULL)
             ErrorFatal("Only supply one %s field!",field->name);
 
           *value=strdup_strip(tail);
+          /* Remove quoting delimiters from mixed quoted and unquoted text,
+             retaining escaped quotes as part of the string. */
+          for (source = dest = *value; *source; source++) {
+            if (*source != '"' || escape)
+              *dest++ = *source;
+            if (*source == '\\')
+              escape = !escape;
+            else
+              escape = 0;
+          }
+          *dest = '\0';
         }
         break;
 
