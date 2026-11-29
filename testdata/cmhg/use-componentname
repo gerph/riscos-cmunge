@@ -1,0 +1,5 @@
+#include "versionnum-stub"
+
+title-string:   Squash
+help-string:    Module_ComponentName Module_MajorVersion_CMHG Module_MinorVersion_CMHG
+date-string:    17 Oct 2026

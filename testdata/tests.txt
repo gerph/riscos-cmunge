@@ -63,6 +63,10 @@ Args: earlyinit 32
 Test: Early init (64)
 Args: earlyinit 64
 
+Test: Pre-processor quoting
+Command: $TOOL -$ARG2bit -p -I@.inc. -throwback cmhg.$ARG1 -s s/$ARG1
+Args: use-componentname 32
+
 
 Group: Examples
 Replace: expect/command-replacements

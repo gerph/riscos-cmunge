@@ -1,0 +1,3 @@
+#define Module_MajorVersion_CMHG        0.31
+#define Module_MinorVersion_CMHG
+#define Module_ComponentName            "Squash"
