@@ -404,7 +404,11 @@ $label  ADR$cc.L $reg, $object\n\
   fprintf(file, "%s Now the REAL module header\n", COMMENT);
   if (! CODE64)
   {
-    fprintf(file, "\tAREA\t|!Header$$code|, %s, READONLY%s%s\n\n",
+    /* GCCSDK's -mmodule linker script puts only .riscos.module.header at the
+     * start of the module; |!Header$$code| would be an orphan section placed
+     * after .text, so the module header would not be at offset 0. */
+    fprintf(file, "\tAREA\t|%s|, %s, READONLY%s%s\n\n",
+                   (opt.toolchain == tc_gcc) ? ".riscos.module.header" : "!Header$$code",
                    /* A32bit is a real Norcroft ObjAsm AREA attribute
                     * (flags an area as genuinely 32-bit-only), but
                     * GCCSDK's asasm - the assembler used for the
