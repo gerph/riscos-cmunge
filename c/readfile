@@ -1635,7 +1635,11 @@ static void parse_line(FILE *file) {
           if (*value!=NULL)
             ErrorFatal("Only supply one %s field!",field->name);
 
-          if (field->values.type==ft_label)
+          /* A label given as a quoted string, typically title-string:
+             Module_ComponentName after preprocessing, loses its quotes. */
+          while (isspace(*tail))
+            tail++;
+          if (field->values.type==ft_label && *tail != '"')
             tail = strduptok(tail, value);
           else
             tail = strstring(tail, value);
