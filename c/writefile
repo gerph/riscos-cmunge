@@ -2434,6 +2434,11 @@ static void generics(void) {
             fprintf(file, "\tLDMIA\tr13!,{r1-r%i,r14}\n",preserve_endreg);
             fprintf(file, "\tORRS\tpc,r14,#0x10000000\n");
             fprintf(file, "_CMUNGE_genv_carry\n");
+            /* Back to the entry mode first (r6 = 32bit PSR on entry): the registers were pushed
+               on the entry mode's stack, eg IRQ for TickerV. Skipped when the entry did not switch (SVC). */
+            fprintf(file, "\tAND      r3,r6,#3\n");
+            fprintf(file, "\tTEQ      r3,#3\n");
+            fprintf(file, "\tMSRNE    cpsr_ctl,r6\n");
             /* 32bit return for the same case as the above 26bit case, except:
                   r0 = 0 has not been dealt with
                   r6 = 32bit PSR on entry
@@ -2452,6 +2457,11 @@ static void generics(void) {
             fprintf(file, "\tLDMIA\tr13!,{r1-r%i,r14}\n",preserve_endreg);
             fprintf(file, "\tORRS\tpc,r14,#0x10000000\n");
             fprintf(file, "_CMUNGE_genv\n");
+            /* Back to the entry mode first (r6 = 32bit PSR on entry): the registers were pushed
+               on the entry mode's stack, eg IRQ for TickerV. Skipped when the entry did not switch (SVC). */
+            fprintf(file, "\tAND      r3,r6,#3\n");
+            fprintf(file, "\tTEQ      r3,#3\n");
+            fprintf(file, "\tMSRNE    cpsr_ctl,r6\n");
             /* 32bit return for the same case as the above 26bit case, except:
                   r6 = 32bit PSR on entry
              */
