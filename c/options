@@ -34,6 +34,7 @@ void Options_Init(void) {
   opt.swi_names   = NULL;
   opt.swi_decoder = NULL;
   opt.swi_codesupplied = 0;
+  opt.swi_flags_capable = 0;
   opt.irqs        = NULL;
   opt.events      = NULL;
   opt.init        = NULL;

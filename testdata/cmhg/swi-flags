@@ -1,0 +1,10 @@
+;
+; A SWI handler that can return N, Z and C (flags-capable:), as in
+; TerritoryManager
+;
+title-string:           SWIFlags
+help-string:            SWIFlags 0.01
+date-string:            17 Oct 2026
+swi-chunk-base-number:  &C4F80
+swi-handler-code:       Mod_SWI (flags-capable:)
+swi-decoding-table:     Flg Exists Compare

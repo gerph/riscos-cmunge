@@ -51,6 +51,21 @@ Args: generics 32
 Test: Generic veneers (64)
 Args: generics 64
 
+Test: Flags-capable SWI handler (32)
+Args: swi-flags 32
+
+Test: Flags-capable SWI handler (26)
+Args: swi-flags 26 fail
+-Creates:
+-Text:Matches:
+RC: 1
+
+Test: Flags-capable SWI handler macros in the C header
+Command: $TOOL -32bit -throwback cmhg.$ARG1 -d h/$ARG1
+Creates: h/swi-flags
+Text:Matches: expect/examples/$ARG1-d
+Args: swi-flags
+
 Test: Early init (26)
 Args: earlyinit 26 fail
 -Creates:

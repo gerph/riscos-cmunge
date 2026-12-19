@@ -538,6 +538,35 @@ static void read_events(const char *s, FILE *file) {
   *lastp=event;
 }
 
+/* swi-handler-code: name [(flags-capable:)]
+   flags-capable: lets the handler return N, Z and C through the swi_FLAG_*
+   macros written into the header. */
+static void read_swihandler(const char *s, FILE *file) {
+
+  UNUSED(file);
+
+  if (opt.swi_handler != NULL)
+    ErrorFatal("Only supply one swi-handler-code field!");
+  s = strduptok(s, &opt.swi_handler);
+  if (*s == '(') {
+    s++;
+    while (isspace(*s))
+      s++;
+    if (!strprefix(s, "flags-capable:"))
+      ErrorFatal("Unknown swi-handler-code option: %s", s);
+    s += strlen("flags-capable:");
+    while (isspace(*s))
+      s++;
+    if (*s++ != ')')
+      ErrorFatal("Missing ')' after swi-handler-code options");
+    while (isspace(*s))
+      s++;
+    opt.swi_flags_capable = 1;
+  }
+  if (*s != 0)
+    ErrorFatal("Trailing junk after swi-handler-code");
+}
+
 static void read_swis(const char *s, FILE *file) {
 
   swi_list *l;
@@ -1347,7 +1376,7 @@ field_t fields[] =
       "file."
     }, IN_BOTH },
 
-  { "swi-handler-code",            { NULL, ft_label,    &opt.swi_handler },
+  { "swi-handler-code",            { read_swihandler },
     { "Mod_SWI",
       "The SWI handler is entered for every SWI the module provides. "
       "Generally, this is a switch statement, to dispatch each of the SWIs "
