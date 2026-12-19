@@ -1,0 +1,8 @@
+;
+; Event numbers given in brackets, as they are after the preprocessor has
+; expanded a #define such as Event_Mouse from Global/RISCOS.h
+;
+title-string:   EventNumbers
+help-string:    EventNumbers 0.01
+date-string:    17 Oct 2026
+event-handler:  event_entry/event_handler (10) (11) ((21))
