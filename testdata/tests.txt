@@ -131,6 +131,16 @@ Text:Replace: expect/output-replacements
 Args: swi-gaps
 
 
+Group: Command numbers
+Replace: expect/command-replacements
+
+Test: Configure keyword with the same name as a command
+Command: $TOOL -throwback cmhg.$ARG1 -d h/$ARG1
+Creates: h/configure-names
+Text:Matches: expect/examples/$ARG1-d
+Text:Replace: expect/output-replacements
+Args: configure-names
+
 Group: Option: -zerrors
 Replace: expect/command-replacements
 

@@ -359,8 +359,23 @@ static void commands(void) {
   while (l) {
     if (!l->no_handler)
     {
-      fprintf(file, "#undef CMD_%s\n", l->name);
-      fprintf(file, "#define CMD_%s (%d)\n", l->name, n);
+      int plain_too = 0;
+      if (l->configure || l->status)
+      {
+        /* A configure keyword also gets CMDCFG_<name>, so that it can share
+           its name with a plain command, which keeps CMD_<name> */
+        help_list p;
+        for (p = opt.commands; p; p = p->next)
+          if (!p->no_handler && !p->configure && !p->status &&
+              strcmp(p->name, l->name) == 0)
+            plain_too = 1;
+        fprintf(file, "#define CMDCFG_%s (%d)\n", l->name, n);
+      }
+      if (!plain_too)
+      {
+        fprintf(file, "#undef CMD_%s\n", l->name);
+        fprintf(file, "#define CMD_%s (%d)\n", l->name, n);
+      }
       n++;
     }
     l=l->next;
