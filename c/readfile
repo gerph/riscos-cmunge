@@ -513,7 +513,13 @@ static void read_events(const char *s, FILE *file) {
   s = strfindpair(s, &event->name, &event->handler);
   event->next = NULL;
   if (*s == '(')
-    ErrorFatal("Event handlers cannot be passed parameters");
+  {
+    /* A bracketed number, such as "(19)" from a C header's #define, is an
+       event number rather than a parameter list */
+    const char *num = s + strspn(s, " (");
+    if (!isdigit(*num) && *num != '&')
+      ErrorFatal("Event handlers cannot be passed parameters");
+  }
 
   if (*s == ',')
     while (isspace(*s))
