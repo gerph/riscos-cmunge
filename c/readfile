@@ -988,13 +988,15 @@ static void read_commands(const char *s, FILE *file) {
       Warning("add-syntax: has no meaning without invalid-syntax: in command %s", command_name);
     if ((*l)->add_syntax && !(*l)->help_text)
       Warning("add-syntax: has no meaning without help-text: in command %s", command_name);
-    if ((*l)->help)
-      ErrorFatal("help: is not supported in command %s (unsupported in CMunge, unreliable in CMHG)", command_name);
+    if ((*l)->help && (*l)->help_text)
+      ErrorFatal("help: and help-text: are mutually exclusive in command %s", command_name);
     if ((*l)->no_handler && (*l)->handler)
       ErrorFatal("no-handler: and handler: are mutually exclusive in command %s", command_name);
     if (opt.helpfn == NULL && (*l)->handler==NULL && (*l)->no_handler==0)
       (*l)->no_handler = 1; /* Silently promote to 'no-handler' if nothing
                                present */
+    if ((*l)->help && (*l)->no_handler)
+      ErrorFatal("help: needs a command handler in command %s", command_name);
 
     s = strskip(s, ')');
     s = strcomma(s);

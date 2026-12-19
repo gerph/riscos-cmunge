@@ -549,7 +549,6 @@ static void commands(void) {
   int n=0;
   int info;
 
-  /* FIXME: Help entries can be commands - should work; or at least mirror CHMG */
   if (!opt.commands)
     return;
   l = opt.commands;
@@ -592,7 +591,9 @@ static void commands(void) {
       DCD_OFFSET_INDEX("_CMUNGE_is", n);
     else
       WORD(0);
-    if (l->help_text)
+    if (l->help)
+      DCD_OFFSET_INDEX("_CMUNGE_hc", n);
+    else if (l->help_text)
       DCD_OFFSET_INDEX("_CMUNGE_ht", n);
     else
       WORD(0);
@@ -629,6 +630,16 @@ static void commands(void) {
         fprintf(file, "\tMOV\tr2,#%d\n", nentry++);
       else
         fprintf(file, "\tMOV\tx2,#%d\n", nentry++);
+    }
+    if (l->help)
+    {
+      /* As CMHG does, the help entry follows its command's entry and takes
+         the next number (CMDHELP_<name>) */
+      if (CODE64 || opt.command_codesupplied)
+        ErrorFatal("help: in command %s is only supported with a single command handler in 26 or 32 bit code", l->name);
+      fprintf(file, "\tB\t_CMUNGE_ce\n");
+      LABEL_INDEX("_CMUNGE_hc", n);
+      fprintf(file, "\tMOV\tr2,#%d\n", nentry++);
     }
     l = l->next;
     n++;

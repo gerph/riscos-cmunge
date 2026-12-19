@@ -1,0 +1,14 @@
+;
+; Commands whose help is given by the command handler (help:), as in
+; Internet's *InetInfo and *InetGateway
+;
+title-string:           HelpCode
+help-string:            HelpCode 0.01
+date-string:            17 Oct 2026
+command-keyword-table:  Mod_Command
+                        Info(min-args:0, max-args:3, help:,
+                             invalid-syntax: "Syntax: *Info [r] [i]"),
+                        Plain(min-args:0, max-args:0,
+                              help-text: "*Plain does nothing.\n"),
+                        Gateway(min-args:0, max-args:1, help:,
+                                invalid-syntax: "Syntax: *Gateway [on|off]")
