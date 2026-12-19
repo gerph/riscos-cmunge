@@ -1435,6 +1435,9 @@ static void swi_handler(void) {
   if (!opt.swi_base)
     return;
 
+  if (opt.swi_flags_capable && (CODE26 || CODE64))
+    ErrorFatal("swi-handler-code (flags-capable:) is only supported for 32-bit code");
+
   LABEL(_CMUNGE_swi_handler);
   if (! CODE64) {
     fprintf(file, "\tSTMDB\tr13!,{r0-r9,r14}\n");
@@ -1535,16 +1538,38 @@ static void swi_handler(void) {
   if (! CODE64) {
     fprintf(file, SUB_Lib_Reloc);
     fprintf(file, "\tSTMIA\tr10,{r4,r5}\n");
-    fprintf(file, "\tTEQ\tr0,#0\n");
+    if (!opt.swi_flags_capable)
+      fprintf(file, "\tTEQ\tr0,#0\n");
     if (CODE26)
       fprintf(file, "\tLDMEQIA\tr13!,{r0-r9,pc}^\n");
     else
     {
-      fprintf(file, "\tBNE      _CMUNGE_swi_10\n");
-      fprintf(file, "\tTEQ      pc,pc\n");
-      fprintf(file, "\tLDMNEIA  r13!,{r0-r9,pc}^\n");
-      fprintf(file, "\tDCD &e12ff008 ; MSR cpsr_cxsf,r8\n");
-      fprintf(file, "\tLDMIA    r13!,{r0-r9,pc}\n");
+      if (opt.swi_flags_capable)
+      {
+        /* As CMHG does: a return of 0-63 is not an error, and sets the flags
+           whose bits are set in bits 3-5 (C, Z, N) to bits 0-2. Anything
+           else is an error pointer or -1. The flags are merged into the
+           caller's at run time for either 26 or 32-bit mode. */
+        fprintf(file, "\tCMP\tr0,#63\n");
+        fprintf(file, "\tBHI\t_CMUNGE_swi_10\n");
+        fprintf(file, "\tMOV\tr10,r0,LSR #3\n");
+        fprintf(file, "\tTEQ\tpc,pc\n");
+        fprintf(file, "\tLDRNE\tr8,[r13,#40]\n");
+        fprintf(file, "\tBIC\tr10,r8,r10,LSL #29\n");
+        fprintf(file, "\tEOR\tr10,r10,r0,LSL #29\n");
+        fprintf(file, "\tLDMIA\tr13!,{r0-r9,r14}\n");
+        fprintf(file, "\tMOVNES\tpc,r10\n");
+        fprintf(file, "\tDCD &e12ff00a %s MSR cpsr_cxsf,r10\n", COMMENT);
+        fprintf(file, "\tMOV\tpc,r14\n");
+      }
+      else
+      {
+        fprintf(file, "\tBNE      _CMUNGE_swi_10\n");
+        fprintf(file, "\tTEQ      pc,pc\n");
+        fprintf(file, "\tLDMNEIA  r13!,{r0-r9,pc}^\n");
+        fprintf(file, "\tDCD &e12ff008 ; MSR cpsr_cxsf,r8\n");
+        fprintf(file, "\tLDMIA    r13!,{r0-r9,pc}\n");
+      }
       fprintf(file, "_CMUNGE_swi_10\n");
     }
     fprintf(file, "\tADD\tr13,r13,#4\n");

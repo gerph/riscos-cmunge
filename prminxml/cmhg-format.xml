@@ -163,6 +163,9 @@ C Prototype:
 <p>
 <userinput>number</userinput> is the offset (0-63). Registers <userinput>R0-R9</userinput> on input can be updated via <userinput>r-&gt;r[n]</userinput> to change return values.
 </p>
+<p>
+If the handler name is followed by <userinput>(flags-capable:)</userinput>, the handler may also set the caller's N, Z and C flags by returning <userinput>swi_FLAG_RETURN(mask, flags)</userinput>, <userinput>swi_FLAG_SET(mask)</userinput> or <userinput>swi_FLAG_CLEAR(mask)</userinput>, where <userinput>mask</userinput> and <userinput>flags</userinput> are combinations of <userinput>_N</userinput>, <userinput>_Z</userinput> and <userinput>_C</userinput>. These are defined in the generated header. This is only supported for 32-bit code.
+</p>
 </category>
 
 <category title="swi-decoding-table">

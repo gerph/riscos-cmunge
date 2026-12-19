@@ -136,6 +136,7 @@ typedef struct {
   char         *swi_handler;	/* swi-handler-code */
   swi_list      swi_names;	/* swi-decoding-table */
   int           swi_codesupplied; /* swis include handler routines */
+  int           swi_flags_capable; /* swi-handler-code (flags-capable:) */
   handler_list  swi_decoder;	/* swi-decoding-code */
   int           error_base;     /* error base */
   handler_list  irqs;		/* irq-handlers */

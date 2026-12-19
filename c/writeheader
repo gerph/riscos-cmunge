@@ -389,6 +389,22 @@ static void swi_handler(void) {
     header_proto = ProtoInfo_SwiHandlerProto(opt.swi_handler);
     prototype_write(&header_proto);
   }
+  if (opt.swi_flags_capable)
+  {
+    /* The values are those CMHG's veneer uses: a return of 0-63 sets the
+       flags in bits 3-5 (C, Z, N) to bits 0-2. The macros are CMunge's own. */
+    c_comment(file, "swi-handler-code (flags-capable:): return one of these "
+                    "to set N, Z and C on exit");
+    fprintf(file, "#ifndef _N\n#define _N (1U << 31)\n#endif\n");
+    fprintf(file, "#ifndef _Z\n#define _Z (1U << 30)\n#endif\n");
+    fprintf(file, "#ifndef _C\n#define _C (1U << 29)\n#endif\n");
+    fprintf(file, "#define swi_FLAG_RETURN(mask, flags) ((%s *) "
+                  "((((unsigned) (mask) >> 26) & 0x38u) | "
+                  "(((unsigned) (flags) & (unsigned) (mask)) >> 29)))\n",
+                  error);
+    fprintf(file, "#define swi_FLAG_SET(mask)   swi_FLAG_RETURN(mask, mask)\n");
+    fprintf(file, "#define swi_FLAG_CLEAR(mask) swi_FLAG_RETURN(mask, 0)\n\n");
+  }
   if (opt.swi_codesupplied)
   {
     l=opt.swi_names->next; /* Must be valid to get to here */
