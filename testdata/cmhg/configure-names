@@ -1,0 +1,11 @@
+;
+; A configure keyword with the same name as a plain command, as in
+; TerritoryManager's *Territory and *Configure Territory
+;
+title-string:           ConfigureNames
+help-string:            ConfigureNames 0.01
+date-string:            17 Oct 2026
+command-keyword-table:  Mod_Command
+                        Thing(min-args:0, max-args:1),
+                        Thing(min-args:1, max-args:1, configure:),
+                        Other(min-args:1, max-args:1, status:)
