@@ -363,6 +363,13 @@ static void commands(void) {
       fprintf(file, "#define CMD_%s (%d)\n", l->name, n);
       n++;
     }
+    if (l->help)
+    {
+      /* *Help for this command: the next number, as CMHG does */
+      fprintf(file, "#undef CMDHELP_%s\n", l->name);
+      fprintf(file, "#define CMDHELP_%s (%d)\n", l->name, n);
+      n++;
+    }
     l=l->next;
   }
   fprintf(file, "\n");

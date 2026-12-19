@@ -67,6 +67,21 @@ Test: Pre-processor quoting
 Command: $TOOL -$ARG2bit -p -I@.inc. -throwback cmhg.$ARG1 -s s/$ARG1
 Args: use-componentname 32
 
+Test: Help code (32)
+Args: help-code 32
+
+Test: Help code numbers in the C header
+Command: $TOOL -throwback cmhg.$ARG1 -d h/$ARG1
+Creates: h/help-code
+Text:Matches: expect/examples/$ARG1-d
+Args: help-code
+
+Test: Help code numbers in the Rust header
+Command: $TOOL -throwback cmhg.$ARG1 -xrs rs/$ARG1-rs
+Creates: rs/help-code-rs
+Text:Matches: expect/examples/$ARG1-rs
+Args: help-code
+
 
 Group: Examples
 Replace: expect/command-replacements

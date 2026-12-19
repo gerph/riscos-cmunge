@@ -398,6 +398,11 @@ static void commands_d(void) {
       fprintf(file, "enum CMD_%s = %d;\n", l->name, n);
       n++;
     }
+    if (l->help)
+    {
+      fprintf(file, "enum CMDHELP_%s = %d;\n", l->name, n);
+      n++;
+    }
     l=l->next;
   }
   fprintf(file, "\n");

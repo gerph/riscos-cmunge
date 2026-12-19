@@ -354,6 +354,13 @@ static void rust_command_support(void)
         rust_i32_const(name, n);
         n++;
       }
+      if (l->help)
+      {
+        char name[256];
+        sprintf(name, "CMDHELP_%s", l->name);
+        rust_i32_const(name, n);
+        n++;
+      }
       l = l->next;
     }
   }
