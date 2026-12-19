@@ -130,6 +130,13 @@ Text:Matches: expect/examples/$ARG1-h
 Text:Replace: expect/output-replacements
 Args: swi-gaps
 
+Test: SWI numbers in the C header
+Command: $TOOL -throwback cmhg.$ARG1 -d h/$ARG1-d
+Creates: h/swi-gaps-d
+Text:Matches: expect/examples/$ARG1-d
+Text:Replace: expect/output-replacements
+Args: swi-gaps
+
 
 Group: Option: -zerrors
 Replace: expect/command-replacements

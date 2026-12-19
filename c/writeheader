@@ -416,6 +416,11 @@ static void swi_handler(void) {
   l = opt.swi_names;
   if (l)
     l = l->next;
+  /* Guarded by the first SWI's name, as CMHG does. RISC OS Open's CModule
+     makefile (CMHGAUTOHDR) exports the SWI numbers by copying the lines
+     from "#ifndef <prefix>" to the next "endif" out of this header. */
+  if (l)
+    fprintf(file, "#ifndef %s_%s\n", prefix, l->name);
   while (l) {
     char *name=l->name;
     int startlen,len;
@@ -431,6 +436,8 @@ static void swi_handler(void) {
     swi++;
     l=l->next;
   }
+  if (opt.swi_names && opt.swi_names->next)
+    fprintf(file, "#endif\n");
   fprintf(file, "\n");
   c_comment(file, "Special error for 'SWI values out of range for "
                   "this module'");
